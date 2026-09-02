@@ -1,14 +1,33 @@
 <!DOCTYPE html>
 <html>
-<head><title>Temp Switch</title></head>
+<head><title>Temp Switch</title><style>
+*{font-size:60px;margin:16px}
+</style></head>
 <body>
 	<pre>$msg</pre>
 	<form action="" method="post">
-		<label for="min">Min temperature</label>
-		<input type="text" name="min" value="$min"><br>
-		<label for="max">Max temperature</label>
-		<input type="text" name="max" value="$max"><br>
+		<label for="min">Min temperature</label><br>
+		<input type="number" name="min" value="$min"><br>
+		<label for="max">Max temperature</label><br>
+		<input type="number" name="max" value="$max"><br>
+		<button type="submit">Save changes!</button>
 	</form>
-	<pre>$data</pre>
+	<canvas width="800" height="400"></canvas>
+    <pre id="d">$data</pre>
+	<script>
+		let [pb,pt,h,w] = [10,40,400,800]
+		let canvas = document.getElementsByTagName("canvas")[0]
+		let [ctx, b, t] = [canvas.getContext("2d"), $min, $max]
+		ctx.strokeStyle = ctx.fillStyle = "grey"; ctx.lineWidth = 3
+		ctx.font = "40px arial"
+		let y = a => h*(1-(a-pb)/(pt-pb))
+		for (let v of [b, t]) { ctx.moveTo(0, y(v)); ctx.lineTo(w, y(v)) }
+		ctx.fillText(pt, 0, 30); ctx.fillText(pb, 0, h-10)
+		ctx.moveTo(-10,h); ctx.stroke(); ctx.beginPath()
+		ctx.strokeStyle = "red"
+		const d = [12.34,14,15,14,13,15,21,21,24,28,27,24,11,10,14,13];
+		for (let [i, v] of d.entries()) { ctx.lineTo(i * w/(d.length-1), y(v)) }
+		ctx.stroke()
+	</script>
 </body>
 </html>
