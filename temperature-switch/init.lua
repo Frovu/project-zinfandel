@@ -1,10 +1,10 @@
 dofile("server.lua")
 
-min = 10
-max = 20
+min = 13
+max = 15
 
-measure_cd_sec = 10
-store_cd_min = 10
+measure_cd_sec = 5
+store_cd_min = 1
 
 local core = require("core")
 

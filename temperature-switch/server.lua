@@ -1,5 +1,10 @@
 wifi.setmode(wifi.SOFTAP)
-wifi.ap.config({ssid = "moisture"})
+wifi.ap.config({ssid = "zinfandel/temp1"})
+wifi.ap.setip({
+    ip="192.168.1.1",
+    netmask="255.255.255.0",
+    gateway="192.168.1.1"
+})
 print("\nCurrent SoftAP configuration:")
 for k,v in pairs(wifi.ap.getconfig(true)) do
 	print("  "..k.." :",v)

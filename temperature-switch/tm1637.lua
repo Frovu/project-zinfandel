@@ -20,18 +20,21 @@ local brightness = 0x0f
 local power = cmd_power_on
 
 local alphabet = {
-  [0] = 0x3F, 
-  [1] = 0x06, 
-  [2] = 0x5B, 
-  [3] = 0x4F, 
-  [4] = 0x66, 
-  [5] = 0x6D, 
-  [6] = 0x7D, 
-  [7] = 0x07, 
-  [8] = 0x7F, 
-  [9] = 0x6F  
+  ["0"] = 0x3F, 
+  ["1"] = 0x06,
+  ["2"] = 0x5B, 
+  ["3"] = 0x4F, 
+  ["4"] = 0x66, 
+  ["5"] = 0x6D, 
+  ["6"] = 0x7D, 
+  ["7"] = 0x07, 
+  ["8"] = 0x7F, 
+  ["9"] = 0x6F,
+  ["E"] = 0x79,
+  ["r"] = 0x50,
+  ["_"] = 0x08,
+  ["H"] = 0x76
 }
-local digits = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F}
 local _dot = 0x80
 local _dash = 0x40
 
@@ -166,8 +169,7 @@ function M.write_string(str)
     else
       dot = false 
     end
-    local digit = tonumber(s)
-    local bt = digits[digit+1]
+    local bt = alphabet[s]      
     if dot then bt = bt + _dot end
     write_byte(bt, pos)
     pos = pos - 1

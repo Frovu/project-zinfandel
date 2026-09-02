@@ -1,6 +1,6 @@
 # esp8266 NodeMCU temperature switch
 
-Firmware modules: `file gpio net node ow tmr uart wifi`
+Firmware modules: `bit file gpio net node ow tmr uart wifi`
 
 # Features
 
