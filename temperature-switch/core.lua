@@ -2,7 +2,7 @@ local ds18b20 = require("ds18b20")
 local tm1637 = require("tm1637")
 
 local DS18B20_PIN = 1
-local MAX_FILE = 2048
+local MAX_FILE = 4096
 local cur_file = "data1.txt"
 
 local switch_on = 0
@@ -24,7 +24,9 @@ local function save_data()
     if size >= MAX_FILE then
         cur_file = (cur_file == "data1.txt") and "data2.txt" or "data1.txt"
         
-        if file.open(cur_file, "w") then
+    	file_stat = file.stat(cur_file)
+    	size = file_stat and file_stat.size or 0
+        if size >= MAX_FILE and file.open(cur_file, "w") then
             file.write("") 
             file.close()
         end

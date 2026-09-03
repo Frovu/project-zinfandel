@@ -12,21 +12,30 @@
 		<input type="number" name="max" value="$max"><br>
 		<button type="submit">Save changes!</button>
 	</form>
-	<canvas width="800" height="400"></canvas>
-    <pre id="d">$data</pre>
+	<canvas width="800" height="600"></canvas>
+    <pre id="d"></pre>
 	<script>
-		let [pb,pt,h,w] = [10,40,400,800]
-		let canvas = document.getElementsByTagName("canvas")[0]
-		let [ctx, b, t] = [canvas.getContext("2d"), $min, $max]
-		ctx.strokeStyle = ctx.fillStyle = "grey"; ctx.lineWidth = 3
-		ctx.font = "40px arial"
-		let y = a => h*(1-(a-pb)/(pt-pb))
+		let canvas = document.getElementsByTagName("canvas")[0];
+		let pre = document.getElementById("d");
+		let [ctx, b, t] = [canvas.getContext("2d"), $min, $max];
+		let [pb,pt,h,w,pts] = [10,40,600,800,6*24*3];
+		[d1,d2] = [d1,d2].map(d => d.split('\n').slice(0, -1).map(r=>r.split(',').map(parseFloat)));
+		if (d2.length > d1.length) [d2, d1] = [d1, d2];
+		let [tm, ha] = [0, 1].map(i => [d1, d2].flatMap(d => d.map(r => r[i])));
+      console.log([d1,d2])
+      console.log([tm,ha]);
+		let has = [pts,6*24,6,1].map(l => ha.slice(-l).reduce((a, v) => a + v, 0) / l);
+		pre.innerText += ['On average', 'day', 'hour', '10m'].map((l, i) => l+': '+has[i].toFixed(1)+' %').join(',\n') + '\n\n';
+		ctx.strokeStyle = ctx.fillStyle = "grey"; ctx.lineWidth = 3;
+		ctx.font = "40px arial";
+		let y = a => h*(1-(a-pb)/(pt-pb));
 		for (let v of [b, t]) { ctx.moveTo(0, y(v)); ctx.lineTo(w, y(v)) }
 		ctx.fillText(pt, 0, 30); ctx.fillText(pb, 0, h-10)
 		ctx.moveTo(-10,h); ctx.stroke(); ctx.beginPath()
 		ctx.strokeStyle = "red"
-		const d = [12.34,14,15,14,13,15,21,21,24,28,27,24,11,10,14,13];
-		for (let [i, v] of d.entries()) { ctx.lineTo(i * w/(d.length-1), y(v)) }
+		tm.reverse().forEach((v, i) => {
+			ctx.lineTo(w - i * w/pts, y(v));
+			pre.innerText += `${i}:\t${v}\t${ha[ha.length-i-1]} %\n` })
 		ctx.stroke()
 	</script>
 </body>

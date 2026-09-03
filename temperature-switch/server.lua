@@ -32,18 +32,52 @@ function receiver(sck, data, callback)
 			max = nmax
 			msg = "Settings updated!"
 		else
-			sck:send("bad request");
+			sck:send("bad request")
 			return
 		end
 	else
 		print("http get/")
 	end
 
-	local index = "can't read html"
+	local html = ""
+
 	if file.open("index.html", "r") then
-		index = file.read(4096)
+		html = file.read(4096)
 		file.close()
+	else
+		sck:send("can't read html")
+		return
 	end
-	
-	sck:send(index:gsub("$msg", msg):gsub("$min", tostring(min)):gsub("$max", tostring(max)))
+
+	local si, idx = string.find(html, "<script>")
+	sck:send(html:sub(1, idx+1):gsub("$msg", msg):gsub("$min", tostring(min)):gsub("$max", tostring(max)))
+
+	send_data(sck, 1, function (lsck)
+		send_data(lsck, 2, function (lsck)
+			lsck:send(html:sub(idx+1):gsub("$min", tostring(min)):gsub("$max", tostring(max)))
+			lsck:on("sent", function (lsck) lsck:close() end)
+		end)
+	end)
+end
+
+function send_data(sck, i, cb)
+	print("heap = "..node.heap())
+	local done = false
+	sck:send("let d"..i.." = `")
+	if file.open("data"..i..".txt", "r") then
+		sck:on("sent", function(lsck)
+			if done then return end
+			local chunk = file.read(512)
+			if chunk then
+				lsck:send(chunk)
+			else
+				done = true
+				lsck:send("`;\n")
+				cb(lsck)
+			end
+		end)
+	else
+		sck:send("`;\n")
+		cb(sck)
+	end
 end
